@@ -6,8 +6,42 @@ Do not put Claude-only settings here. Those belong in CLAUDE.md, which imports t
 
 ## This repo
 
-- Describe the product in one paragraph.
-- List the commands that actually work (test, lint, run).
+The Guided Trust Layer checks a UPI payment before the PIN step. The customer says who they meant to pay and how much; the server signs that as an intent envelope (Ed25519, 120 s, single use). The app then scans the QR, and a deterministic engine compares intent, QR and the merchant registry and answers ALLOW / NUDGE / HOLD / ADVISE_STOP. A HOLD alerts the customer's trusted person, who can Approve or Stop. Every step is written to a hash-chained, append-only evidence log. It is a simulation: no real UPI, NPCI or bank connection, and no money moves.
+
+- `backend/`: Node 22 + TypeScript + Fastify 5. Postgres via `pg` (Neon) or in-memory PGlite on a laptop.
+- `dashboard/`: React 19 + Vite. Trusted-person alerts, evidence log, analytics.
+- `mobile/`: Expo / React Native phone app. Read `mobile/AGENTS.md` before touching it.
+
+## Commands
+
+- Backend: `cd backend; npm test` (vitest), `npm run build` (tsc), `npm run dev`.
+- Dashboard: `cd dashboard; npm test`, `npm run lint` (oxlint), `npm run build`.
+- Mobile: `cd mobile; npx tsc --noEmit`.
+- Run the backend tests before declaring a backend change done. New decision rules, routes and reason codes need a test.
+
+## Conventions
+
+- Every Fastify route declares a JSON schema with `additionalProperties: false`. Unknown fields are rejected, not dropped.
+- Auth is a Bearer JWT. Protected routes use `onRequest: requireRole(...)`. Only `/health`, `/auth/demo-login`, `/check-qr` and the laptop-only `/playground` routes are public.
+- SQL is always parameterised (`$1`, `$2`). Never build SQL by joining or templating request values.
+- The decision engine (`engine.ts` `decide()`) is a pure function with no AI and no I/O. Explanations come from the fixed templates in `messages.ts`, in English and Kannada.
+- Write to the evidence log only through `appendEvidence()`. Never UPDATE or DELETE `evidence_log`; the only exception is the laptop-only tamper demo.
+- Secrets (`SIGNING_KEY`, `JWT_SECRET`, `DATABASE_URL`) come from the environment only. `backend/.env` is git-ignored.
+
+## Fintech rules
+
+Treat a violation of any rule below as a blocking finding.
+
+1. **Money is an integer.** Amounts are whole rupees stored as `integer`, validated as `type: "integer"` in route schemas. No floating-point arithmetic, `parseFloat`, `double precision` or `real` columns for money. A QR `am` with paise is parsed only by `parseUpiQr` and rounded once, where it is stored.
+2. **Payment actions take effect once.** Using an intent and deciding a hold are single-use and atomic: a conditional `UPDATE ... WHERE consumed_at IS NULL` or `WHERE status = 'PENDING'` with `RETURNING`. A retry, double tap or replay must never cause a second effect. Never retry a state-changing request automatically, on the server or in the apps.
+3. **No PII or UPI IDs in logs.** Never write a private person's VPA, phone number, the envelope, the signature, a JWT or the raw QR to application logs (`req.log`, `app.log`, `console`). The evidence log may name a registered merchant's VPA; never a private person's.
+4. **Verify the signed intent before using it.** Every decision goes through `checkEnvelope()` (signature, then caller, then nonce, then expiry) before any field of the envelope is trusted. No skip flags, no "dev mode" bypass, no reading envelope fields from the request body directly.
+5. **The registry decides trust, not the QR.** A QR is "registered" only when its VPA matches a `qr_records` row with status `ACTIVE`. `REPORTED` and `REVOKED` records are never trusted. The printed name (`pn`) is untrusted display text, never an identity.
+6. **Validate every QR payload.** Read QRs only with `parseUpiQr()`. It rejects non-`upi://pay` links, invalid VPAs, non-INR currency and malformed amounts. Never pull `pa` or `am` out of the raw string any other way.
+7. **Authorise by ownership, not just role.** A trusted person sees and acts only on holds and customers linked to them by an active, unrevoked `trusted_links` row. A customer sees only their own intents, holds and settings. Check ownership in the SQL `WHERE` clause.
+8. **A trusted person can only make things safer.** They may pause payments or lower the hold limit. Resuming payments or raising the limit needs the customer.
+9. **Never collect credentials.** No field, column, log or prompt may hold a UPI PIN, OTP, card number, bank account number or password.
+10. **No hardcoded secrets or keys,** not even in tests or examples. Tests generate keys at run time.
 <!-- cerebe:pack-digest:v1 sha256=2899c24a2601ac3be759d4d047447d039f244f986b053b52935d5d459272f7e7 -->
 # Working with Cerebe's review
 
