@@ -1,0 +1,14 @@
+<!doctype html><html><head><meta charset="utf-8"><title>Demo QR codes</title>
+<style>
+  body { font-family: system-ui, sans-serif; margin: 0; }
+  .card { page-break-after: always; height: 100vh; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; }
+  img { width: 70vmin; height: 70vmin; }
+  h1 { margin: 0; font-size: 28px; } p { margin: 0; color: #555; font-size: 18px; }
+  small { color: #999; font-family: ui-monospace, monospace; }
+</style></head><body>
+<section class="card"><h1>1 · Raju's Kirana (genuine)</h1><img src="1-genuine-raju-500.png" alt="1 · Raju's Kirana (genuine)"><p>Expect: ALLOW (green)</p><small>upi://pay?pa=rajukirana@demobank&pn=RAJU%20KIRANA&am=500&cu=INR</small><p style="font-size:13px">DEMO ONLY · fictional addresses · no real money</p></section>
+<section class="card"><h1>2 · SWAPPED sticker at Raju's</h1><img src="2-swapped-raju-500.png" alt="2 · SWAPPED sticker at Raju's"><p>Expect: ADVISE STOP (red) + QR-swap lesson</p><small>upi://pay?pa=rajukirana.store@demopay&pn=RAJU%20KIRANA%20STORE&am=500&cu=INR</small><p style="font-size:13px">DEMO ONLY · fictional addresses · no real money</p></section>
+<section class="card"><h1>3 · Raju's QR asking ₹5,000</h1><img src="3-wrong-amount-5000.png" alt="3 · Raju's QR asking ₹5,000"><p>Expect: HOLD (amount differs)</p><small>upi://pay?pa=rajukirana@demobank&pn=RAJU%20KIRANA&am=5000&cu=INR</small><p style="font-size:13px">DEMO ONLY · fictional addresses · no real money</p></section>
+<section class="card"><h1>4 · Unknown payee ₹60,000</h1><img src="4-unknown-sharma-60000.png" alt="4 · Unknown payee ₹60,000"><p>Expect: HOLD → trusted person</p><small>upi://pay?pa=sharma.traders@demobank&pn=SHARMA%20TRADERS&am=60000&cu=INR</small><p style="font-size:13px">DEMO ONLY · fictional addresses · no real money</p></section>
+<section class="card"><h1>5 · Reported scam 'KYC refund desk'</h1><img src="5-reported-kyc-desk.png" alt="5 · Reported scam 'KYC refund desk'"><p>Expect: ADVISE STOP (reported QR)</p><small>upi://pay?pa=kyc.refund.desk@demopay&pn=KYC%20REFUND%20DESK&am=500&cu=INR</small><p style="font-size:13px">DEMO ONLY · fictional addresses · no real money</p></section>
+</body></html>

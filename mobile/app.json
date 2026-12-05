@@ -1,0 +1,43 @@
+{
+  "expo": {
+    "name": "Guided Trust Layer",
+    "slug": "guided-trust-layer",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "icon": "./assets/icon.png",
+    "userInterfaceStyle": "light",
+    "ios": {
+      "supportsTablet": true
+    },
+    "android": {
+      "package": "com.crimsonfury.guidedtrustlayer",
+      "adaptiveIcon": {
+        "backgroundColor": "#E8601C",
+        "foregroundImage": "./assets/android-icon-foreground.png",
+        "backgroundImage": "./assets/android-icon-background.png",
+        "monochromeImage": "./assets/android-icon-monochrome.png"
+      },
+      "predictiveBackGestureEnabled": false
+    },
+    "web": {
+      "favicon": "./assets/favicon.png"
+    },
+    "plugins": [
+      [
+        "expo-build-properties",
+        {
+          "android": {
+            "usesCleartextTraffic": true
+          }
+        }
+      ],
+      [
+        "expo-camera",
+        {
+          "cameraPermission": "The camera is used only to read payment QR codes, so we can check them before you pay."
+        }
+      ],
+      "expo-font"
+    ]
+  }
+}
