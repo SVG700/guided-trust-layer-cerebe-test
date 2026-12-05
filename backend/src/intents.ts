@@ -38,6 +38,18 @@ export async function listPayees(db: Db, userId: string): Promise<Payee[]> {
 export async function registerIntentRoutes(app: FastifyInstance, db: Db, keys: SigningKeys): Promise<void> {
   app.get("/payees", { onRequest: requireRole("customer") }, async (req) => listPayees(db, req.user.sub));
 
+  // The customer's own last 10 intents, newest first. Payee name only: no UPI IDs leave the server here.
+  app.get("/me/intents", { onRequest: requireRole("customer") }, async (req) => {
+    const { rows } = await db.query<{ id: string; envelope: Envelope; issued_at: Date; consumed_at: Date | null }>(
+      "SELECT id, envelope, issued_at, consumed_at FROM intents WHERE user_id = $1 ORDER BY issued_at DESC LIMIT 10",
+      [req.user.sub],
+    );
+    return rows.map((r) => ({
+      id: r.id, payeeName: r.envelope.payeeName, amount: r.envelope.amount, context: r.envelope.context,
+      issuedAt: new Date(r.issued_at).toISOString(), used: r.consumed_at !== null,
+    }));
+  });
+
   app.post<{ Body: { payeeId: string; amount: number; context: Envelope["context"] } }>(
     "/intents",
     {
