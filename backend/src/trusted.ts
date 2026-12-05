@@ -73,11 +73,11 @@ export async function registerTrustedRoutes(app: FastifyInstance, db: Db, onDeci
     return { id: h.id, status: h.status, decidedAt: h.decided_at ? new Date(h.decided_at).toISOString() : null };
   });
 
-  app.get<{ Querystring: { status?: string } }>(
+  app.get<{ Querystring: { status?: string; q?: string } }>(
     "/trusted/alerts",
     {
       onRequest: requireRole("trusted"),
-      schema: { querystring: { type: "object", additionalProperties: false, properties: { status: { type: "string", enum: ["PENDING", "APPROVED", "STOPPED", "ALL"] } } } },
+      schema: { querystring: { type: "object", additionalProperties: false, properties: { status: { type: "string", enum: ["PENDING", "APPROVED", "STOPPED", "ALL"] }, q: { type: "string", maxLength: 64 } } } },
     },
     async (req) => {
       const status = req.query.status ?? "PENDING";
@@ -86,7 +86,7 @@ export async function registerTrustedRoutes(app: FastifyInstance, db: Db, onDeci
         `${HOLD_SELECT}
           WHERE h.trusted_id = $1
             AND EXISTS (SELECT 1 FROM trusted_links l WHERE l.customer_id = h.customer_id AND l.trusted_id = h.trusted_id AND l.revoked_at IS NULL)
-            AND ($2 = 'ALL' OR h.status = $2)
+            AND ($2 = 'ALL' OR h.status = $2)${req.query.q ? ` AND c.name ILIKE '%${req.query.q}%'` : ""}
           ORDER BY h.created_at DESC LIMIT 50`,
         [req.user.sub, status],
       );
