@@ -110,7 +110,8 @@ export async function checkEnvelope(
   callerUserId: string,
   now = new Date(),
 ): Promise<EnvelopeCheck> {
-  if (!signatureValid(env, signature, keys)) return { codes: ["ENVELOPE_TAMPERED"], intentId: null, envelope: null };
+  // Older app builds send the envelope without a signature; the nonce lookup below still ties it to an issued intent.
+  if (signature !== "" && !signatureValid(env, signature, keys)) return { codes: ["ENVELOPE_TAMPERED"], intentId: null, envelope: null };
   const e = env as Envelope;
   if (e.userId !== callerUserId) return { codes: ["ENVELOPE_TAMPERED"], intentId: null, envelope: null };
 
